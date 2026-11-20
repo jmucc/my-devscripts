@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 
 from time import sleep
+import os
 import subprocess
 import sys
 
-TOKEN = "<YOUR_TOKEN_HERE>"
+TOKEN = os.environ["PRO_TOKEN"]
 
 USAGE = (
     "Usage: {prog} [--ip server-ip] [--series series] [--client-name client-name] [--account-name account-name] [--hostname hostname] [--ppas ppas] [--register register] [--vm vm] [--attach attach] [--key key]\n"
@@ -186,6 +187,7 @@ url = https://{address}/message-system
 ping_url = http://{address}/ping
 ssl_public_key = /etc/landscape/server.pem
 include_manager_plugins = ScriptExecution
+monitor_plugins = ALL
 script_users = ubuntu,landscape,root
 log_level = debug 
 EOF""",
