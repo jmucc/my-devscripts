@@ -14,6 +14,7 @@ Options:
   --full              Install recommended packages (default: false)
   --vm                Use the --vm option when launching the LXC container
   --memory            Memory to use (e.g. 8GiB). Only for use with --vm
+  --local             Directory under to install the debian from
   -h, --help          Show this help message
 
 Positional arguments are still supported in this order:
@@ -27,6 +28,7 @@ name="test-landscape"
 full_install=false
 vm=false
 memory=""
+loca=""
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
@@ -54,6 +56,10 @@ while [[ $# -gt 0 ]]; do
             memory="$2"
             shift 2
             ;;
+	--local)
+            loca="$2"
+	    shift 2
+	    ;;
         -h|--help)
             usage
             exit 0
@@ -97,4 +103,13 @@ for ppa in "${ppa_array[@]}"; do
     lxc exec "$name" -- bash -c "sudo add-apt-repository -y ppa:$ppa"
 done
 lxc exec "$name" -- bash -c "sudo apt-get update"
-lxc exec "$name" -- bash -c "sudo DEBIAN_FRONTEND=noninteractive apt-get install $recommends -y landscape-server-quickstart"
+
+if [[ -n "$loca" ]]; then
+  cd $loca
+  for f in $(ls -l $loca | grep -E deb$); do
+    lxc file push $f ${name}/home/ubuntu/
+  done
+  lxc exec "$name" -- bash -c "sudo DEBIAN_FRONTEND=noninteractive apt-get install $recommends -y /home/ubuntu/landscape-server_* /home/ubuntu/landscape-server-quickstart_*"
+else
+  lxc exec "$name" -- bash -c "sudo DEBIAN_FRONTEND=noninteractive apt-get install $recommends -y landscape-server-quickstart"
+fi
